@@ -4,7 +4,10 @@
 
 ## État (02/12/2026)
 - Fait : analyse de la base, conception (`docs/conception/`), squelette Symfony 7.4 + API Platform 5 + Doctrine ORM 3 + migrations + JWT (lexik) + rate limiter + CORS + MakerBundle (commit du 20/11).
-- Pas encore fait : connexion à la base, entités, routes. `src/Entity`, `src/ApiResource`, `src/Controller` sont vides.
+- Fait le 02/12 : connexion à la base (`.env.local`, comptes MySQL), migration du 18/11 marquée faite, table `api_migration_versions` créée.
+- Fait le 02/12 : API-05 (`/api/destinations`, `/api/themes`, `/api/types-activite`), API-01 (`POST /api/auth/connexion` → JWT 30 min, 401 même message, 429 après 5 échecs, comptes supprimés refusés), `GET /api/moi` (lecture, groupe `moi:lecture`). Entité `Utilisateur`, `src/Security/EchecConnexion.php`, `src/Security/VerificationCompte.php`, `src/State/MoiProvider.php`.
+- Compte démo local : `demo@voyages.test` (`docs/base/compte-demo.sql`, mot de passe hors dépôt).
+- Pas encore fait : API-02, PATCH/DELETE /api/moi, migrations (simulation_rapide, Actif, Nb_echecs_connexion), API-06 à 15.
 - Cahiers des charges : `docs/cahier-des-charges/cahier-des-charges-API.pdf` (contrat des routes § 6.1, base § 6.3, user stories API-01…15) et `cahier-des-charges-site-V03.pdf`.
 
 ## Environnement (Windows + XAMPP)
@@ -36,12 +39,12 @@
 - `.env` est sur GitHub : `JWT_PASSPHRASE` y est en clair → la déplacer dans `.env.local` (jamais commité) et régénérer les clés (`lexik:jwt:generate-keypair --overwrite`).
 - `DATABASE_URL` de `.env` pointe sur PostgreSQL (valeur par défaut) → la vraie valeur va dans `.env.local` :
   `DATABASE_URL="mysql://api_voyages:api_dev_password@127.0.0.1:3306/site_vitrine?serverVersion=10.4.32-MariaDB&charset=utf8mb4"`
-- Avertissements « Module … already loaded » / sodium manquant = mauvais php.ini (Scoop) → `$env:PHPRC` ci-dessus.
+- Avertissements « Module … already loaded » = Scoop définit `PHP_INI_SCAN_DIR` → le vider (ligne ci-dessus).
 - `security.yaml` utilise encore `users_in_memory` → à remplacer par l'entité User (propriété `Login`).
 - Sauvegarder la base (export phpMyAdmin) avant chaque migration.
 
 ## Prochaine étape
-1. Connexion à la base : exécuter `docs/base/comptes-mysql.sql` dans phpMyAdmin, créer `.env.local`, tester `php bin/console dbal:run-sql "SELECT COUNT(*) FROM destination"`.
-2. Marquer la migration du 18/11 comme faite (voir Pièges).
-3. API-05 référentiels : entités `Destination`, `Theme`, `TypeActivite` en lecture seule (`#[ApiResource(operations: [new GetCollection(), new Get()])]`), routes `/api/destinations`, `/api/themes`, `/api/types-activite`, publiques. Tester dans /api/docs.
-4. Puis API-01 connexion JWT (`POST /api/auth/connexion`, jeton 30 min, même message d'erreur login/mot de passe), API-02, API-03/04, API-06…
+1. API-02 : `POST /api/membres` (mot de passe 12+ car. maj/min/chiffre, haché comme le site, champs non prévus ignorés).
+2. API-03/04 : `PATCH`, `DELETE /api/moi` (ancien mot de passe requis).
+3. Migration (compte api_migrations, sauvegarde avant) : `utilisateur.Actif`, `Nb_echecs_connexion`, table `simulation_rapide`.
+4. API-06 et suivantes. En prod (`APP_ENV=prod`), les erreurs ne montrent plus la trace.
