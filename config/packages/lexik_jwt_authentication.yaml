@@ -1,4 +1,10 @@
 lexik_jwt_authentication:
-    secret_key: '%env(resolve:JWT_SECRET_KEY)%'
-    public_key: '%env(resolve:JWT_PUBLIC_KEY)%'
-    pass_phrase: '%env(JWT_PASSPHRASE)%'
+    secret_key: '%env(resolve:JWT_SECRET_KEY)%'   # clé privée : signe les jetons
+    public_key: '%env(resolve:JWT_PUBLIC_KEY)%'   # clé publique : vérifie les jetons
+    pass_phrase: '%env(JWT_PASSPHRASE)%'          # protège la clé privée (valeur dans .env.local)
+    token_ttl: 1800                               # jeton valable 30 minutes (API-01)
+    # Fait apparaître POST /api/auth/connexion dans la documentation /api/docs.
+    api_platform:
+        check_path: /api/auth/connexion
+        username_path: login
+        password_path: motDePasse

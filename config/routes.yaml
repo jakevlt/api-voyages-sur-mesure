@@ -9,3 +9,9 @@
 
 controllers:
     resource: routing.controllers
+
+# API-01 : route de connexion. Pas de contrôleur : c'est le pare-feu « connexion »
+# (config/packages/security.yaml) qui intercepte la requête et renvoie le jeton.
+api_auth_connexion:
+    path: /api/auth/connexion
+    methods: [POST]

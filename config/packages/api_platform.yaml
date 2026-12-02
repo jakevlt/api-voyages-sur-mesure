@@ -1,6 +1,16 @@
 api_platform:
-    title: Hello API Platform
+    title: API Voyages sur mesure
     version: 1.0.0
+    # JSON-LD (format par défaut d'API Platform) + JSON simple pour l'application web / mobile.
+    formats:
+        jsonld: ['application/ld+json']
+        json: ['application/json']
+    # Bouton « Authorize » dans /api/docs : on y colle « Bearer <jeton> » pour tester les routes privées.
+    swagger:
+        api_keys:
+            JWT:
+                name: Authorization
+                type: header
     defaults:
         stateless: true
         cache_headers:
