@@ -40,7 +40,6 @@
 - `DATABASE_URL` de `.env` pointe sur PostgreSQL (valeur par défaut) → la vraie valeur va dans `.env.local` :
   `DATABASE_URL="mysql://api_voyages:api_dev_password@127.0.0.1:3306/site_vitrine?serverVersion=10.4.32-MariaDB&charset=utf8mb4"`
 - Avertissements « Module … already loaded » = Scoop définit `PHP_INI_SCAN_DIR` → le vider (ligne ci-dessus).
-- `security.yaml` utilise encore `users_in_memory` → à remplacer par l'entité User (propriété `Login`).
 - Sauvegarder la base (export phpMyAdmin) avant chaque migration.
 
 ## Prochaine étape
