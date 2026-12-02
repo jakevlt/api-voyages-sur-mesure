@@ -162,18 +162,29 @@ cd api-voyages-sur-mesure
 composer install
 ```
 
-3. Créer un fichier `.env.local` (jamais commité) avec la connexion à la base :
+3. Créer un fichier `.env.local` (jamais commité) avec la connexion à la base et les secrets :
 
 ```
+APP_SECRET=<32 caractères hexadécimaux au hasard>
 DATABASE_URL="mysql://api_voyages:api_dev_password@127.0.0.1:3306/site_vitrine?serverVersion=10.4.32-MariaDB&charset=utf8mb4"
+JWT_PASSPHRASE=<phrase longue au hasard>
 ```
 
-4. Appliquer les migrations de l'API (ajouts en base), puis générer les clés JWT de développement :
+> Windows + Scoop : si PHP affiche « Module … already loaded », vider la variable qui charge un second php.ini :
+> `$env:PHPRC = "C:\xampp\php"; $env:PHP_INI_SCAN_DIR = ""; $env:OPENSSL_CONF = "C:\xampp\php\extras\ssl\openssl.cnf"`
+
+4. Générer les clés JWT, puis préparer le suivi des migrations avec le compte `api_migrations` (le compte `api_voyages` n'a pas le droit `CREATE`) :
 
 ```powershell
-php bin/console doctrine:migrations:migrate
 php bin/console lexik:jwt:generate-keypair
+$env:DATABASE_URL = "mysql://api_migrations:migrations_dev_password@127.0.0.1:3306/site_vitrine?serverVersion=10.4.32-MariaDB&charset=utf8mb4"
+php bin/console doctrine:migrations:sync-metadata-storage
+# La base du 19/11 contient DÉJÀ la réparation : on la marque comme faite, on ne l'exécute pas.
+php bin/console doctrine:migrations:version "DoctrineMigrations\Version20261118120000" --add
+Remove-Item Env:DATABASE_URL
 ```
+
+> Ne jamais lancer `doctrine:schema:update` : il modifierait les tables du site.
 
 5. Lancer l'API :
 
@@ -200,6 +211,20 @@ composer require --dev symfony/maker-bundle symfony/test-pack
 
 Les comptes de test sont ceux de la base de l'équipe du site (export du 19/11). Les mots de passe ne sont jamais écrits dans ce dépôt.
 
-## 6. Lancement des tests
+Un compte membre de démonstration (`demo@voyages.test`) peut être ajouté à une base **locale** avec [`docs/base/compte-demo.sql`](docs/base/compte-demo.sql) ; son mot de passe est transmis à part.
+
+## 6. Routes disponibles
+
+| Route | Accès | User story | État |
+|---|---|---|---|
+| `GET /api/destinations`, `/api/themes`, `/api/types-activite` (+ `/{id}`) | public | API-05 | ✅ |
+| `POST /api/auth/connexion` `{"login", "motDePasse"}` → `{"token"}` | public | API-01 | ✅ jeton 30 min, même message d'erreur, 429 après 5 échecs |
+| `GET /api/moi` | membre (jeton) | API-03 (lecture) | ✅ 401 sans jeton, aucun mot de passe renvoyé |
+| `PATCH`, `DELETE /api/moi`, `POST /api/membres` | — | API-02, 03, 04 | à faire |
+| simulations, contacts, membres, indicateurs | — | API-06 à 15 | à faire |
+
+Tester : http://127.0.0.1:8001/api/docs → `POST /api/auth/connexion` → copier le jeton → bouton **Authorize** → `Bearer <jeton>` → `GET /api/moi`.
+
+## 7. Lancement des tests
 
 *À compléter (PHPUnit + client de test d'API Platform).*
