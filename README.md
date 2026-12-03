@@ -223,7 +223,7 @@ Un compte membre de démonstration (`demo@voyages.test`) peut être ajouté à u
 | `PATCH`, `DELETE /api/moi`, `POST /api/membres` | — | API-02, 03, 04 | à faire |
 | simulations, contacts, membres, indicateurs | — | API-06 à 15 | à faire |
 
-Tester : http://127.0.0.1:8001/api/docs → `POST /api/auth/connexion` → copier le jeton → bouton **Authorize** → `Bearer <jeton>` → `GET /api/moi`.
+Tester : http://127.0.0.1:8001/api/docs → `POST /api/auth/connexion` → copier le jeton → bouton **Authorize** → coller le jeton seul (Swagger ajoute `Bearer` lui-même) → `GET /api/moi`.
 
 ## 7. Lancement des tests
 
