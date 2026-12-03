@@ -19,6 +19,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
  * Sécurité : seuls les champs du groupe 'moi:lecture' sont renvoyés en JSON.
  * Le mot de passe (Password) n'a pas ce groupe : il n'apparaît JAMAIS dans une réponse.
  */
+// Pas de readOnly ici : plus tard, l'API modifiera le profil (PATCH /api/moi).
 #[ORM\Entity]
 #[ORM\Table(name: 'utilisateur')]
 #[ApiResource(
@@ -29,8 +30,13 @@ use Symfony\Component\Serializer\Attribute\Groups;
             security: "is_granted('ROLE_USER')",   // sans jeton valide → 401
         ),
     ],
+    // « normalisation » = transformer l'objet PHP en JSON.
+    // Seules les propriétés marquées #[Groups(['moi:lecture'])] sont mises dans le JSON.
     normalizationContext: ['groups' => ['moi:lecture']],
 )]
+// « implements » = la classe signe un contrat avec Symfony Security :
+// elle doit fournir un identifiant (getUserIdentifier), des rôles (getRoles)
+// et un mot de passe haché (getPassword). C'est ce qui permet la connexion.
 class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
@@ -44,7 +50,12 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[Groups(['moi:lecture'])]
     private string $login = '';
 
-    /** Empreinte (hash bcrypt) du mot de passe, identique au site. Jamais renvoyée. */
+    /**
+     * Empreinte (hash bcrypt) du mot de passe, identique au site. Jamais renvoyée.
+     * Pas de #[Groups] ici : c'est CE QUI GARANTIT que le mot de passe n'est pas dans le JSON.
+     * Un hash ne se « déchiffre » pas : à la connexion, Symfony hache le mot de passe saisi
+     * et compare les deux empreintes.
+     */
     #[ORM\Column(name: 'Password', length: 255)]
     private string $password = '';
 

@@ -13,12 +13,16 @@ use Symfony\Bundle\SecurityBundle\Security;
  */
 class MoiProvider implements ProviderInterface
 {
+    // « Injection de dépendances » : Symfony fournit automatiquement le service Security,
+    // qui sait quel utilisateur est connecté (celui dont le jeton a été vérifié).
     public function __construct(private Security $security)
     {
     }
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): ?object
     {
+        // Renvoie l'utilisateur du jeton → API Platform le transforme en JSON.
+        // Exemple : un membre ne peut pas demander /api/moi?id=2 pour voir un autre compte.
         return $this->security->getUser();
     }
 }

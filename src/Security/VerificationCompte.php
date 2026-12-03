@@ -13,6 +13,7 @@ use Symfony\Component\Security\Core\User\UserInterface;
  */
 class VerificationCompte implements UserCheckerInterface
 {
+    // Appelée AVANT la vérification du mot de passe.
     public function checkPreAuth(UserInterface $user): void
     {
         if ($user instanceof Utilisateur && $user->isSuppressionDemandee()) {
@@ -20,6 +21,8 @@ class VerificationCompte implements UserCheckerInterface
         }
     }
 
+    // Appelée APRÈS la vérification du mot de passe : rien à contrôler pour l'instant
+    // (plus tard : refuser un compte désactivé par la gérante, colonne Actif).
     public function checkPostAuth(UserInterface $user): void
     {
     }

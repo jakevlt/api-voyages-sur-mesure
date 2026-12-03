@@ -5,13 +5,15 @@ api_platform:
     formats:
         jsonld: ['application/ld+json']
         json: ['application/json']
-    # Bouton « Authorize » dans /api/docs : on y colle « Bearer <jeton> » pour tester les routes privées.
+    # Bouton « Authorize » dans /api/docs : on y colle le jeton SEUL (Swagger ajoute « Bearer »)
+    # pour tester les routes privées.
     swagger:
         api_keys:
             JWT:
                 name: Authorization
                 type: header
     defaults:
+        # Sans état : l'API ne garde aucune session, chaque requête apporte son jeton.
         stateless: true
         cache_headers:
             vary: ['Content-Type', 'Authorization', 'Origin']

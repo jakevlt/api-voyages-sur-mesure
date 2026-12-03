@@ -10,6 +10,7 @@ security:
                 class: App\Entity\Utilisateur
                 property: login
 
+    # Pare-feux : Symfony prend le PREMIER dont le « pattern » (expression régulière) correspond à l'URL.
     firewalls:
         dev:
             pattern: ^/(_profiler|_wdt|assets|build)/
@@ -37,7 +38,7 @@ security:
             pattern: ^/api
             stateless: true
             provider: app_user_provider
-            jwt: ~
+            jwt: ~   # Jeton absent, faux ou expiré → 401 sur les routes privées
 
     # Les routes sont publiques par défaut ; les routes privées le précisent elles-mêmes
     # (ex. GET /api/moi : security: "is_granted('ROLE_USER')" dans src/Entity/Utilisateur.php).

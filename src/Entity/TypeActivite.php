@@ -12,6 +12,8 @@ use Doctrine\ORM\Mapping as ORM;
  * Routes publiques : GET /api/types-activite et GET /api/types-activite/{id}.
  * (Sans uriTemplate, API Platform aurait généré /api/type_activites.)
  */
+// Même principe que Destination.php (voir les commentaires détaillés là-bas) :
+// une classe = une table, #[ApiResource] crée les routes en lecture seule.
 #[ORM\Entity(readOnly: true)]
 #[ORM\Table(name: 'type_activite')]
 #[ApiResource(operations: [
