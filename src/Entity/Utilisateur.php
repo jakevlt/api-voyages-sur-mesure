@@ -9,6 +9,8 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Serializer\Attribute\Groups;
+use ApiPlatform\Metadata\Patch; //créer la route
+use Symfony\Component\Validator\Constraints as Assert;// vérifie les données
 
 /**
  * Table `utilisateur` du site : les comptes (membres et gérante).
@@ -28,6 +30,11 @@ use Symfony\Component\Serializer\Attribute\Groups;
             uriTemplate: '/moi',
             provider: MoiProvider::class,          // renvoie l'utilisateur du jeton (pas d'id dans l'URL)
             security: "is_granted('ROLE_USER')",   // sans jeton valide → 401
+        ),
+        new Patch( //declarer la route
+            uriTemplate: '/gerante/membres/{id}',
+            security: "is_granted('ROLE_ADMIN') and object != user",
+            denormalizationContext: ['groups' => ['role:ecriture']],
         ),
     ],
     // « normalisation » = transformer l'objet PHP en JSON.
@@ -77,8 +84,16 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 
     /** 'user' (membre) ou 'admin' (gérante), comme l'ENUM de la base. */
     #[ORM\Column(name: 'Role', length: 20)]
-    #[Groups(['moi:lecture'])]
+    #[Groups(['moi:lecture', 'role:ecriture'])]
+    #[Assert\Choice(choices: ['user', 'collaborateur', 'admin'], message: 'Rôle inconnu.')] //vérifie l'entré de la donnée
     private string $role = 'user';
+
+    public function setRole(string $role): static // nouvelle valeur doctrine fait la maj
+    {
+        $this->role = $role;
+
+        return $this;
+    }
 
     #[ORM\Column(name: 'Date_inscription', type: 'date_immutable')]
     #[Groups(['moi:lecture'])]
